@@ -6,6 +6,7 @@ from ..contracts import Row, Start
 
 @dataclass
 class GrayContext(AutomatonContext):
+    ticks: int = 0
     bits: list[int] = field(default_factory=list)
     i: int = 0
     j: int = 0
@@ -36,11 +37,14 @@ class Controller(ControllerAutomaton[GrayContext]):
 
     @action
     def initialize(self, ctx: GrayContext, request: Start) -> None:
+        ctx.ticks = 0
+        ctx.ticks += 1 
         ctx.bits = [0] * request.n
         ctx.i = ctx.j = ctx.q = ctx.p = 0
 
     @action
     def begin(self, ctx: GrayContext) -> None:
+        ctx.ticks += 1 
         ctx.i += 1
         ctx.j = ctx.i
         ctx.q = 1
@@ -51,11 +55,13 @@ class Controller(ControllerAutomaton[GrayContext]):
 
     @action
     def divide(self, ctx: GrayContext) -> None:
+        ctx.ticks += 2  
         ctx.j //= 2
         ctx.q += 1
 
     @action
     def invert(self, ctx: GrayContext) -> None:
+        ctx.ticks += 3 
         ctx.p = len(ctx.bits) + 1 - ctx.q
         ctx.bits[ctx.p - 1] ^= 1
 
@@ -65,7 +71,7 @@ class Controller(ControllerAutomaton[GrayContext]):
 
     @action(emit=draw)
     def publish(self, ctx: GrayContext, emit: Emit) -> None:
-        emit(Row(ctx.i, tuple(ctx.bits), ctx.q, ctx.p))
+        emit(Row(ctx.i, tuple(ctx.bits), ctx.q, ctx.p, ctx.ticks))
 
     first = transition(source=idle, event=start, actions=(initialize, publish), target=wait)
     restart = transition(source=wait, event=start, actions=(initialize, publish), target=wait)

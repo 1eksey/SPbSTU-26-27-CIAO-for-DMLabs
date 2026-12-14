@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from ciao import (AutomatonContext, ControllerAutomaton, State, action, provided_command, required_command, transition, Emits, Emit)
-from ..contracts import Start, Frame
+from ..contracts import Start, Frame, Result
 
 
 @dataclass
@@ -17,7 +17,7 @@ class Bounds(ControllerAutomaton[BoundsContext]):
     def start(self, request: Start) -> None: ...
 
     @provided_command
-    def ret_rows(self, value: int) -> None: ...
+    def ret_rows(self, value: Result) -> None: ...
 
     @required_command
     def build_rows(self, request: Start) -> None: ...
@@ -29,20 +29,21 @@ class Bounds(ControllerAutomaton[BoundsContext]):
     def check(self, ctx: BoundsContext, request: Start, emits: Emits) -> None:
         ctx.args = request
         m, n = request.m, request.n
+
         if n == 1 or m == n + 1:
-            value = m
+            ticks, value = 2, m
         elif n > m:
-            value = 0
+            ticks, value = 3, 0
         elif n == m or n == 0:
-            value = 1
+            ticks, value = 4, 1
         else:
             emits[self.build_rows](request)
             return
-        emits[self.draw_result](Frame(request, result=value))
+        emits[self.draw_result](Frame(request, result=value, ticks=ticks))
 
     @action(emit=draw_result)
-    def answer(self, ctx: BoundsContext, value: int, emit: Emit) -> None:
-        emit(Frame(ctx.args, result=value))
+    def answer(self, ctx: BoundsContext, value: Result, emit: Emit) -> None:
+        emit(Frame(ctx.args, result=value.value, ticks=value.ticks))
 
     begin = transition(source=idle, event=start, actions=(check,), target=waiting)
     restart = transition(source=waiting, event=start, actions=(check,), target=waiting)

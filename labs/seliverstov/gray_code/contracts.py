@@ -19,6 +19,8 @@ class Row:
     q: int
     p: int
 
+    ticks: int = 0
+
     @property
     def last(self) -> bool:
         return self.i == (1 << len(self.bits)) - 1

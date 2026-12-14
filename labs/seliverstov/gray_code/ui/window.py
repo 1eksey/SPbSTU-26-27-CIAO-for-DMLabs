@@ -4,7 +4,10 @@ from tkinter import ttk
 from ..contracts import MAX_BITS, Row, Start
 
 
-class Window(ttk.Frame):
+from ...run_window import RunWindow
+
+
+class Window(RunWindow):
     height = 32
 
     def __init__(self, root):
@@ -22,6 +25,7 @@ class Window(ttk.Frame):
         self.start.pack(side="left")
         self.step = ttk.Button(bar, text="Шаг", state="disabled")
         self.step.pack(side="left", padx=8)
+        self.setup_run(bar, [self.size])
         self.history = []
         self.columns = tk.BooleanVar(value=True)
         ttk.Checkbutton(bar, text="По столбцам", variable=self.columns,
@@ -131,4 +135,3 @@ class Window(ttk.Frame):
         detail = "Начальное слово" if not row.i else f"Q(i) = {row.q}    Изменён G{row.p}"
         end = "    Готово" if row.last else ""
         self.status.configure(text=f"{row.i + 1} из {1 << n}    {detail}{end}")
-        self.step.configure(state="disabled" if row.last else "normal")

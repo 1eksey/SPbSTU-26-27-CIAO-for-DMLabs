@@ -4,7 +4,10 @@ from tkinter import ttk
 from ..contracts import Frame, Start
 
 
-class Window(ttk.Frame):
+from ...run_window import RunWindow
+
+
+class Window(RunWindow):
     width, height = 88, 36
 
     def __init__(self, root):
@@ -24,6 +27,7 @@ class Window(ttk.Frame):
         self.start.pack(side="left")
         self.step = ttk.Button(bar, text="Шаг", state="disabled")
         self.step.pack(side="left", padx=8)
+        self.setup_run(bar, self.inputs)
         self.title = ttk.Label(self, text="Выберите m и n и нажмите «Начать».")
         self.title.grid(row=1, column=0, sticky="w", pady=12)
         self.canvas = tk.Canvas(self, bg="#f3f6fa", highlightthickness=0)
@@ -57,8 +61,7 @@ class Window(ttk.Frame):
         c = self.canvas
         c.delete("all")
         self.start.configure(text="Заново")
-        self.step.configure(state="disabled" if row.last else "normal",
-                            text="Итог" if (i, j) == (r, k) else "Шаг")
+        self.step.configure(text="Итог" if (i, j) == (r, k) else "Шаг")
         if k <= 1:
             self.cells.clear()
             self.title.configure(text=f"C({m}, {n})   •   Граничный случай")

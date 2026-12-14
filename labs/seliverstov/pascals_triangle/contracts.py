@@ -20,6 +20,14 @@ class Frame:
     left: int = 0
     result: int | None = None
 
+    ticks: int = 0
+
     @property
     def last(self):
         return self.result is not None
+
+
+@dataclass(frozen=True)
+class Result:
+    value: int
+    ticks: int

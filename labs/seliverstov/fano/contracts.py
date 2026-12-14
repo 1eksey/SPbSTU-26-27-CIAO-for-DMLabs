@@ -46,6 +46,14 @@ class Frame:
     active: Segment | None = None
     m: int = 0
 
+    ticks: int = 0
+
     @property
     def last(self):
         return not self.pending
+
+
+@dataclass(frozen=True)
+class Median:
+    m: int
+    ticks: int

@@ -4,7 +4,10 @@ from tkinter import ttk
 from ..contracts import Frame, Start
 
 
-class Window(ttk.Frame):
+from ...run_window import RunWindow
+
+
+class Window(RunWindow):
     def __init__(self, root):
         super().__init__(root, padding=16)
         self.columnconfigure(0, weight=1)
@@ -13,11 +16,13 @@ class Window(ttk.Frame):
         bar.grid(row=0, column=0, sticky="ew")
         ttk.Label(bar, text="Веса A, B, C, …").pack(side="left")
         self.text = tk.StringVar(value="35 25 20 12 8")
-        ttk.Entry(bar, textvariable=self.text).pack(side="left", fill="x", expand=True, padx=10)
+        self.entry = ttk.Entry(bar, textvariable=self.text)
+        self.entry.pack(side="left", fill="x", expand=True, padx=10)
         self.start = ttk.Button(bar, text="Начать")
         self.start.pack(side="left")
         self.step = ttk.Button(bar, text="Шаг", state="disabled")
         self.step.pack(side="left", padx=(8, 0))
+        self.setup_run(bar, [self.entry])
         self.hint = ttk.Label(self)
         self.hint.grid(row=1, column=0, sticky="w", pady=6)
         self.title = ttk.Label(self, text="Введите данные и нажмите «Начать».",
@@ -44,9 +49,11 @@ class Window(ttk.Frame):
             self.read_start()
         except ValueError as error:
             self.start.configure(state="disabled")
+            self.finish.configure(state="disabled")
             self.hint.configure(text=str(error), foreground="#a02a23")
         else:
             self.start.configure(state="normal")
+            self.finish.configure(state="normal")
             self.hint.configure(text="2–16 весов или вероятностей через пробел. Изменения применяются при запуске.",
                                 foreground="#52667c")
 
@@ -107,7 +114,6 @@ class Window(ttk.Frame):
             message = f"Следующий отрезок [{top.b}…{top.e}]     В стеке отрезков — {len(row.pending)}"
         self.status.configure(text=message)
         self.start.configure(text="Заново")
-        self.step.configure(state="disabled" if row.last else "normal")
 
 
 def remaining_splits(row: Frame) -> int:

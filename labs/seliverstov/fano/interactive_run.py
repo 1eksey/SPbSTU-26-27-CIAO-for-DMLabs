@@ -18,10 +18,10 @@ def main():
     window = Window(root)
     window.pack(fill="both", expand=True)
     connection = TkConnection(root, runtime, window)
-    connection.bind_event(window.start, (view, View.init_clicked),
+    connection.bind_event(window.start_event, (view, View.init_clicked),
                           payload_source=FactoryPayloadSource(Start, window.read_start))
-    connection.bind_event(window.step, (view, View.next_clicked))
-    connection.bind_command((view, View.render), window.render)
+    connection.bind_event(window.step_event, (view, View.next_clicked))
+    connection.bind_command((view, View.render), window.receive)
     root.mainloop()
 
 
