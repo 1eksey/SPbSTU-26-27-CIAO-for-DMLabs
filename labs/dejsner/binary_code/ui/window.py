@@ -350,12 +350,12 @@ class BinaryWindow(ttk.Frame):
     def load_example(self):
         self.number_var.set("6")
 
-     def show_error(self, error):
-         messagebox.showerror(
-             error.title, 
-             error.message, 
-             parent=self.winfo_toplevel(),
-         )
+    def show_error(self, error):
+        messagebox.showerror(
+            error.title, 
+            error.message, 
+            parent=self.winfo_toplevel(),
+        )
          
     def read_start_input(self):
 
