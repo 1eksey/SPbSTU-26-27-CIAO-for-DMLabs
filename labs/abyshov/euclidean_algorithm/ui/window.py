@@ -35,7 +35,10 @@ class Window(StepWindow):
         parts = self.input_var.get().replace(",", " ").split()
         if len(parts) != 2:
             raise ValueError("Введите два натуральных числа, например 1071, 462")
-        a, b = map(int, parts)
+        try:
+            a, b = map(int, parts)
+        except ValueError:
+            raise ValueError("Введите два натуральных числа, например 1071, 462") from None
         if max(a, b) > 10**12:
             raise ValueError("Для удобства отображения введите числа не больше 10¹²")
         return StartInput(a, b)

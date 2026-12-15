@@ -31,7 +31,10 @@ class Window(StepWindow):
         self.result.grid(row=2, column=0, sticky="w", pady=(8, 0))
 
     def read_start_input(self) -> StartInput:
-        n = int(self.input_var.get().strip())
+        try:
+            n = int(self.input_var.get().strip())
+        except ValueError:
+            raise ValueError("Введите целое число от 2 до 300, например 30") from None
         if n > 300:
             raise ValueError("Для визуализации выберите n от 2 до 300")
         return StartInput(n)

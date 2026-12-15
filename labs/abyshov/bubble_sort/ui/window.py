@@ -24,7 +24,10 @@ class Window(StepWindow):
         self.stats.grid(row=2, column=0, sticky="w", pady=(8, 0))
 
     def read_start_input(self) -> StartInput:
-        values = tuple(map(int, self.input_var.get().replace(",", " ").split()))
+        try:
+            values = tuple(map(int, self.input_var.get().replace(",", " ").split()))
+        except ValueError:
+            raise ValueError("Введите целые числа через пробел или запятую, например 5, -2, 8") from None
         if len(values) > 24 or any(abs(value) > 9999 for value in values):
             raise ValueError("Для визуализации: не более 24 чисел от −9999 до 9999")
         return StartInput(values)
