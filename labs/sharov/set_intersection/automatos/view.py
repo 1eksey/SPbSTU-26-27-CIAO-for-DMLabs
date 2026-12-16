@@ -37,6 +37,8 @@ class IntersectionView(ViewAutomaton[ViewContext]):
  def step_request(self,ctx:ViewContext,request:StartInput)->bool:return request.mode is Mode.STEP_BY_STEP
  @guard
  def completed_snapshot(self,ctx:ViewContext,snapshot:Snapshot)->bool:return snapshot.phase is Phase.COMPLETED
+ @guard
+ def running_snapshot(self,ctx:ViewContext,snapshot:Snapshot)->bool:return snapshot.phase is Phase.RUNNING
  @action
  def remember(self,ctx:ViewContext,request:StartInput)->None:ctx.a=request.a;ctx.b=request.b;ctx.mode=request.mode;ctx.i=ctx.j=ctx.comparisons=0;ctx.last_i=ctx.last_j=None;ctx.result=();ctx.phase=Phase.RUNNING
  @action
@@ -52,8 +54,10 @@ class IntersectionView(ViewAutomaton[ViewContext]):
  @action(emits=(render_data,render_controls,render_status,draw_completed))
  def publish_snapshot(self,ctx:ViewContext,emits:Emits)->None:
   emits[self.render_data](self._data(ctx))
-  if ctx.phase is Phase.RUNNING:
+  if ctx.phase is Phase.RUNNING and ctx.mode is Mode.STEP_BY_STEP:
    controls=ControlsPresentation(False,False,True,True,False,False);status="Можно выполнить следующий шаг"
+  elif ctx.phase is Phase.RUNNING:
+   controls=ControlsPresentation(False,False,False,False,False,False);status="Вычисление продолжается"
   elif ctx.phase is Phase.COMPLETED:
    controls=ControlsPresentation(False,False,False,False,True,True);status="Готово"
   else:
@@ -68,10 +72,12 @@ class IntersectionView(ViewAutomaton[ViewContext]):
  on_next=transition(source=step_ready,event=next_clicked,actions=(publish_next,),target=step_pending)
  on_step_draw=transition(source=step_pending,event=draw,guard=completed_snapshot,actions=(apply_snapshot,publish_snapshot),target=completed)
  on_step_continue=transition(source=step_pending,event=draw,otherwise=True,actions=(apply_snapshot,publish_snapshot),target=step_ready)
- on_auto_draw=transition(source=continuous,event=draw,actions=(apply_snapshot,publish_snapshot),target=completed)
+ on_auto_running_draw=transition(source=continuous,event=draw,guard=running_snapshot,actions=(apply_snapshot,publish_snapshot),target=continuous)
+ on_auto_completed_draw=transition(source=continuous,event=draw,otherwise=True,actions=(apply_snapshot,publish_snapshot),target=completed)
  on_reset=transition(source=completed,event=reset_clicked,actions=(publish_reset,),target=reset_pending)
  on_reset_draw=transition(source=reset_pending,event=draw,actions=(apply_snapshot,publish_snapshot),target=idle)
  on_finish=transition(source=completed,event=finish_clicked,actions=(publish_finish,),target=final)
+
 
 
 

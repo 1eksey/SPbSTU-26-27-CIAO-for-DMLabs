@@ -27,8 +27,10 @@ class DifferenceController(ControllerAutomaton[DifferenceContext]):
  def step_mode(self,ctx:DifferenceContext,request:StartInput)->bool:return request.mode is Mode.STEP_BY_STEP
  @guard(text="есть текущая пара")
  def can_compare(self,ctx:DifferenceContext)->bool:return ctx.i<len(ctx.a) and ctx.j<len(ctx.b)
- @guard(text="вычисление продолжается")
- def still_running(self,ctx:DifferenceContext)->bool:return ctx.phase is Phase.RUNNING
+ @guard(text="пошаговое вычисление продолжается")
+ def step_running(self,ctx:DifferenceContext)->bool:return ctx.phase is Phase.RUNNING and ctx.mode is Mode.STEP_BY_STEP
+ @guard(text="автоматическое вычисление продолжается")
+ def auto_running(self,ctx:DifferenceContext)->bool:return ctx.phase is Phase.RUNNING and ctx.mode is Mode.RUN_TO_COMPLETION
  @guard(text="вычисление завершено")
  def is_completed(self,ctx:DifferenceContext)->bool:return ctx.phase is Phase.COMPLETED
  @guard(text="автомат сброшен")
@@ -66,14 +68,16 @@ class DifferenceController(ControllerAutomaton[DifferenceContext]):
  on_auto_start=transition(source=idle,event=start,otherwise=True,actions=(initialize,schedule),target=running_all)
  on_step=transition(source=running_step,event=tick,guard=can_compare,actions=(compare,publish),target=publishing)
  on_step_end=transition(source=running_step,event=tick,otherwise=True,actions=(mark_completed,publish),target=publishing)
- on_auto=transition(source=running_all,event=tick,guard=can_compare,actions=(compare,schedule),target=running_all)
+ on_auto=transition(source=running_all,event=tick,guard=can_compare,actions=(compare,publish),target=publishing)
  on_auto_end=transition(source=running_all,event=tick,otherwise=True,actions=(mark_completed,publish),target=publishing)
- on_running_draw=transition(source=publishing,event=draw_completed,guard=still_running,target=running_step)
+ on_running_draw=transition(source=publishing,event=draw_completed,guard=step_running,target=running_step)
+ on_auto_draw=transition(source=publishing,event=draw_completed,guard=auto_running,actions=(schedule,),target=running_all)
  on_completed_draw=transition(source=publishing,event=draw_completed,guard=is_completed,target=completed)
  on_idle_draw=transition(source=publishing,event=draw_completed,guard=is_idle,target=idle)
  on_draw_fallback=transition(source=publishing,event=draw_completed,otherwise=True,target=completed)
  on_reset=transition(source=completed,event=reset,actions=(reset_progress,publish),target=publishing)
  on_finish=transition(source=completed,event=finish,target=done)
+
 
 
 
